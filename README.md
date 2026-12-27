@@ -2,7 +2,7 @@
 
 Een lokale browserapp voor het vergelijken van de **lengteronding van noren** met een instelbare radius. Telefoon vast in een houder, het glijgedeelte en een gecontroleerde meetreferentie in beeld.
 
-**Status: proefversie 0.1.** De app is nog niet fysiek gevalideerd. De getoonde radius is een schatting. Gebruik een fysieke rondingsmeter voor controle. De app geeft geen slijpgoedkeuring of aanwijzingen voor materiaalafname.
+**Status: proefversie 0.2.** De app is nog niet fysiek gevalideerd. De getoonde radius is een schatting. Gebruik een fysieke rondingsmeter voor controle. De app geeft geen slijpgoedkeuring of aanwijzingen voor materiaalafname.
 
 ## Wat werkt
 
@@ -10,7 +10,7 @@ Een lokale browserapp voor het vergelijken van de **lengteronding van noren** me
 - Doelradius instellen van 5 tot 100 meter.
 - Slijpsteen/slijptafel en slijpmachine kiezen. Bij machinaal gebruik eerst stilstand bevestigen.
 - Een fysiek gecontroleerde rechthoek met vier punten aanwijzen voor schaal en perspectief in één vlak.
-- Begin, einde en een middenpunt op de ijzerrand aanwijzen. De app volgt de contrastovergang en wijst beelden met onvoldoende zichtbaar randcontrast af.
+- Camera en foto zoeken automatisch één doorlopende contrast-rand in een zichtbare meetstrook. Zet het begin/einde van het glijgedeelte op de strookranden. Controleer en bevestig de kandidaat op het stilstaande, gekalibreerde beeld. Meerdere sterke randen, afdekking, laag contrast of een onderbroken rand worden afgewezen. Handmatig drie punten kiezen blijft mogelijk.
 - Gemeten en gewenste vorm over het beeld tekenen; vormverschillen in een vergroot diagram tonen.
 - Bij een vaste camera opnieuw meten na meerdere stabiele beelden. Grotere beeldveranderingen pauzeren de meting.
 - Twaalf recente metingen lokaal bewaren, vergelijken en als JSON exporteren of importeren.
@@ -34,7 +34,7 @@ Open http://localhost:8080. Open de gepubliceerde HTTPS-URL op je telefoon voor 
 - Open camera, plaats telefoon en schaats star en zet het beeld vast.
 - Vul de gemeten breedte en hoogte van de referentierechthoek in. Referentie en snijrand moeten in hetzelfde meetvlak liggen. De referentie moet gecontroleerd recht en maatvast zijn.
 - Wijs de hoeken linksboven, rechtsboven, rechtsonder en linksonder aan.
-- Wijs de uiteinden van het glijgedeelte en een punt op de rand in het midden aan. Laat de afgeronde punten buiten het meetgedeelte.
+- Plaats de uiteinden van het glijgedeelte op de linker- en rechtergrens van de meetstrook; laat de afgeronde punten buiten dit gebied. De camera zoekt de rand automatisch. Controleer de gestippelde lijn op het bevroren beeld en bevestig; handmatig aanwijzen blijft mogelijk.
 - Meet en controleer de lijn. Handen, steen, schaduwen, reflecties of machineonderdelen mogen geen andere rand laten volgen.
 - Herhaal met dezelfde fysieke eindpunten en vergelijk met een fysieke meter.
 
@@ -42,11 +42,13 @@ De profielrichting wordt vanuit het meetvlak vastgelegd, onafhankelijk van welk 
 
 ## Grenzen
 
+Automatische herkenning is een beeldcontrast-kandidaat in een horizontale meetstrook (10–90% beeldbreedte; 40–60% beeldhoogte), geen bewijs van snijrandidentiteit. Kalibratie en visuele bevestiging zijn vereist. Een schaduw of reflectie kan lijken op een rand; herpositioneer of kies handmatig. Synthetische tests controleren herkenning, afwijzingen en vaste beeldcoördinaten tijdens vierpuntstaps; een tolerantie voor een synthetische fixture is geen fysieke meetnauwkeurigheid.
+
 De vlakcorrectie is geen lenskalibratie. Lensfouten, diepteverschil, referentiefouten, korte meetlengte, trillingen, onscherpte en verkeerde randselectie kunnen een onjuiste radius opleveren. De beeldsignatuur kan niet elke verplaatsing of afdekking herkennen. De gebruiker moet de getekende rand controleren. Er is geen garantienauwkeurigheid of gevalideerde tolerantie.
 
 De radiusschatting gebruikt een kwadratische benadering rond het midden van het gekozen profiel. De doelboog zelf gebruikt de exacte cirkelgeometrie. De weergegeven decimalen zijn rekenuitkomsten, geen bewezen meetnauwkeurigheid. Het vergrote diagram is een vormvergelijking na vrije hoogte- en kantelingsuitlijning, geen kaart van te verwijderen materiaal.
 
-Geen automatische OCR, correctie van lensvervorming, betrouwbare zijdelingse buigmeting, scherptecontrole, braamdetectie, snijkanthoogtemeting, slijpdrukadvies of machinebesturing. Bewust variabele rondingen vragen een eigen doelprofiel en worden in deze versie niet ondersteund.
+Geen OCR van liniaalcijfers of automatische schaalbepaling, geen correctie van lensvervorming, betrouwbare zijdelingse buigmeting, scherptecontrole, braamdetectie, snijkanthoogtemeting, slijpdrukadvies of machinebesturing. Bewust variabele rondingen vragen een eigen doelprofiel en worden in deze versie niet ondersteund.
 
 Beelden verlaten het apparaat niet. Er is geen uploadfunctie of externe request in de app. Browseropslag kan gewist worden; exporteer je metingen. De JSON bevat meetpunten en kalibratiegegevens, niet het bronbeeld.
 
