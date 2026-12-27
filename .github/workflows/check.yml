@@ -31,3 +31,22 @@ jobs:
         with:
           name: browser-layouts
           path: test-results/
+  webkit:
+    runs-on: ubuntu-latest
+    container: mcr.microsoft.com/playwright/python:v1.62.0-noble
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install playwright==1.62.0
+      - name: Controleer foto, profiel en bediening in WebKit
+        env:
+          SCHAATS_BROWSER: webkit
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: llvmpipe
+        run: |
+          python3 -m http.server 8080 > /tmp/schaats-http.log 2>&1 &
+          python3 tests/browser.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: webkit-layouts
+          path: test-results/
