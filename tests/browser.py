@@ -1,5 +1,6 @@
 """Browser checks. Run against npm start with Playwright and Chromium installed."""
 import json
+import math
 import os
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -58,7 +59,14 @@ def run():
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Horizontal overflow at {width}"
             # Restore a useful result for layout inspection.
             page.locator("#mode").select_option("manual")
+            page.locator("#radius").fill("23")
             page.locator("#demo").click()
+            # Matching world geometry must also match on the calibrated image.
+            measured = [[float(v) for v in pair.split(",")] for pair in page.locator("#overlay .overlay-line").get_attribute("points").split()]
+            target = [[float(v) for v in pair.split(",")] for pair in page.locator("#overlay .overlay-target").get_attribute("points").split()]
+            assert len(measured) == len(target) == 401
+            assert max(math.dist(a, b) for a, b in zip(measured, target)) < .001
+            assert page.locator("#delta-metric").inner_text() == "0,000 mm"
             # A fresh source or edge must never carry an earlier comparison forward.
             compare = page.locator(".record").get_by_role("button", name="Vergelijk", exact=True)
             compare.click()
