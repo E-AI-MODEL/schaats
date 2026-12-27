@@ -1,0 +1,12 @@
+{
+  "name": "schaatsradius",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Lokale proefapp voor het vergelijken van de lengteronding van noren",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "check": "node --check src/app.mjs && node --check src/geometry.mjs && node --check src/vision.mjs",
+    "start": "python3 -m http.server 8080"
+  }
+}

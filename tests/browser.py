@@ -1,0 +1,72 @@
+"""Browser checks. Run against npm start with Playwright and Chromium installed."""
+import json
+import os
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get("SCHAATS_TEST_URL", "http://127.0.0.1:8080/")
+CHROMIUM = os.environ.get("SCHAATS_CHROMIUM", "/usr/bin/chromium")
+OUT = Path(os.environ.get("SCHAATS_TEST_OUTPUT", "test-results"))
+OUT.mkdir(exist_ok=True)
+
+
+def run():
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
+        for width, height in [(390, 844), (1440, 1000), (667, 375)]:
+            context = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1)
+            page = context.new_page()
+            errors, external = [], []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("request", lambda r: external.append(r.url) if not r.url.startswith(BASE.split('/schaats/')[0].rstrip('/')) and not r.url.startswith(("blob:", "data:")) else None)
+            page.goto(BASE)
+            assert page.locator("#measure").is_disabled()
+            assert page.locator("#save").is_disabled()
+            page.locator("#demo").click()
+            assert "23,0" in page.locator("#radius-metric").inner_text()
+            assert "Rekenvoorbeeld" in page.locator("#status-title").inner_text()
+            assert page.locator("#source-tag").inner_text() == "REKENVOORBEELD"
+            page.locator("#save").click()
+            assert page.locator(".record").count() == 1
+            with page.expect_download() as downloaded:
+                page.locator("#export").click()
+            data = json.loads(Path(downloaded.value.path()).read_text())
+            assert data["demo"] is True and data["status"] == "experimental"
+            assert data["calibration"]["lensCorrection"] is False
+            # A changed target must invalidate old results before any new calculation.
+            page.locator("#radius").fill("24")
+            assert page.locator("#save").is_disabled()
+            assert page.locator("#radius-metric").inner_text() == "-"
+            page.locator("#measure").click()
+            assert page.locator("#save").is_enabled()
+            assert "24" in page.locator("#target-metric").inner_text()
+            # A machine must be stopped before a measurement may be started.
+            page.locator("#mode").select_option("machine")
+            assert page.locator("#measure").is_disabled()
+            page.locator("#machine-stopped").check()
+            assert page.locator("#measure").is_enabled()
+            page.locator("#measure").click()
+            page.locator("#machine-stopped").uncheck()
+            assert page.locator("#save").is_disabled()
+            # Changes to reference geometry invalidate corner selection.
+            page.locator("#ref-width").fill("350")
+            assert page.locator("#measure").is_disabled()
+            assert page.locator("#pick-edge").is_disabled()
+            # Invalid imports never alter the current frame or execute HTML.
+            page.locator("#import").set_input_files({"name": "bad.json", "mimeType": "application/json", "buffer": b'{"schema":"<script>throw 1</script>"}'})
+            assert "Import niet gelukt" in page.locator("#history-status").inner_text()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Horizontal overflow at {width}"
+            # Restore a useful result for layout inspection.
+            page.locator("#mode").select_option("manual")
+            page.locator("#demo").click()
+            page.evaluate("window.scrollTo(0,0)")
+            page.screenshot(path=str(OUT / f"schaats-{width}.png"), full_page=True)
+            assert not errors, errors
+            assert not external, external
+            print(f"PASS {width}x{height}: demo, edge measurement, target change, machine stop, import, export, storage, no overflow")
+            context.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    run()
