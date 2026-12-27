@@ -2,7 +2,7 @@
 import json
 import os
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 BASE = os.environ.get("SCHAATS_TEST_URL", "http://127.0.0.1:8080/")
 CHROMIUM = os.environ.get("SCHAATS_CHROMIUM", "/usr/bin/chromium")
@@ -54,7 +54,7 @@ def run():
             assert page.locator("#pick-edge").is_disabled()
             # Invalid imports never alter the current frame or execute HTML.
             page.locator("#import").set_input_files({"name": "bad.json", "mimeType": "application/json", "buffer": b'{"schema":"<script>throw 1</script>"}'})
-            assert "Import niet gelukt" in page.locator("#history-status").inner_text()
+            expect(page.locator("#history-status")).to_contain_text("Import niet gelukt")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"Horizontal overflow at {width}"
             # Restore a useful result for layout inspection.
             page.locator("#mode").select_option("manual")
