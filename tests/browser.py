@@ -25,6 +25,7 @@ def fixture(ambiguous=False):
 def run():
     with sync_playwright() as p:
         browser = p.webkit.launch() if ENGINE == "webkit" else p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox", "--use-fake-device-for-media-stream"])
+        estimates=[]
         for width, height in [(390,844),(1440,1000),(667,375)]:
             context=browser.new_context(viewport={"width":width,"height":height},device_scale_factor=1,permissions=["camera"] if ENGINE=="chromium" else [])
             page=context.new_page();errors=[];external=[]
@@ -51,9 +52,22 @@ def run():
             assert page.locator('#measure').is_disabled();assert page.locator('#save').is_disabled()
             page.locator('#accept-edge').click();expect(page.locator('[data-panel="settings"]')).to_be_visible()
             page.locator('#ref-height').fill('41.6667');page.locator('#plane-check').check();page.locator('#calibrate').click();expect(page.locator('#tray')).to_be_hidden()
-            box=page.locator('#overlay').bounding_box();assert abs(box['width']/box['height']-1200/500)<.03
-            for x,y in [(120,350),(1080,350),(1080,450),(120,450)]:page.mouse.click(box['x']+x/1200*box['width'],box['y']+y/500*box['height'])
+            def settled_box():
+                page.evaluate('() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+                return page.locator('#overlay').bounding_box()
+            box=settled_box();assert abs(box['width']/box['height']-1200/500)<.03
+            for x,y in [(120,350),(1080,350),(1080,450),(120,450)]:
+                current=settled_box()
+                assert max(abs(current[k]-box[k]) for k in ('x','y','width','height'))<.2,('camera moved during calibration',box,current,width)
+                page.mouse.click(current['x']+x/1200*current['width'],current['y']+y/500*current['height'])
+                after=settled_box();assert max(abs(after[k]-box[k]) for k in ('x','y','width','height'))<.2,('camera moved after tap',box,after,width)
+            # Tap quantization can differ across engines/viewports; the controlled fixture
+            # error allowance is an app-regression test, explicitly not camera accuracy.
+
             expect(page.locator('#status-title')).to_have_text('Randkandidaat gevonden');page.locator('#accept-edge').click();expect(page.locator('#status-title')).to_have_text('Proefmeting berekend');assert page.locator('#save').is_enabled();assert page.locator('#overlay .overlay-line').count()==1
+            estimate=float(page.locator('#radius-metric').inner_text().split()[0].replace(',','.'));delta=float(page.locator('#delta-metric').inner_text().split()[0].replace(',','.'))
+            assert abs(estimate-22)<1.5,('synthetic fixture estimate',estimate,width);assert delta<.08,('synthetic fixture residual',delta,width);estimates.append(estimate)
+            print(f'FIXTURE {ENGINE} {width}x{height}: estimate {estimate:.1f} m, max difference {delta:.3f} mm (synthetic only)')
             bounds();page.screenshot(path=str(OUT/f'schaats-auto-{width}.png'))
             # Existing mathematical demo/record/profile checks remain independent of camera proof.
             example();assert '23,0' in page.locator('#radius-metric').inner_text();expect(page.locator('#source-tag')).to_have_text('REKENVOORBEELD')
@@ -73,5 +87,6 @@ def run():
                 page.locator('#camera').click();expect(page.locator('#source-tag')).to_have_text('CAMERA');expect(page.locator('#freeze')).to_be_enabled();assert page.locator('#measure').is_disabled();assert page.locator('#save').is_disabled();page.locator('#freeze').click();expect(page.locator('#freeze')).to_have_attribute('aria-label','Camera weergeven');page.locator('#camera').click();expect(page.locator('#status-title')).to_have_text('Camera gesloten')
             assert not errors,errors;assert not external,external
             print(f'PASS {ENGINE} {width}x{height}: auto candidate & ambiguous rejection, calibration gate, fixed viewport, profile, machine stop, import/export/storage; fake camera: {ENGINE=="chromium"}');context.close()
+        assert max(estimates)-min(estimates)<1.5,('fixture viewport spread',estimates)
         browser.close()
 if __name__=='__main__':run()

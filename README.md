@@ -42,7 +42,7 @@ De profielrichting wordt vanuit het meetvlak vastgelegd, onafhankelijk van welk 
 
 ## Grenzen
 
-Automatische herkenning is een beeldcontrast-kandidaat in een horizontale meetstrook (10–90% beeldbreedte; 40–60% beeldhoogte), geen bewijs van snijrandidentiteit. Kalibratie en visuele bevestiging zijn vereist. Een schaduw of reflectie kan lijken op een rand; herpositioneer of kies handmatig. Synthetische tests controleren herkenning en afwijzingen, geen fysieke meetnauwkeurigheid.
+Automatische herkenning is een beeldcontrast-kandidaat in een horizontale meetstrook (10–90% beeldbreedte; 40–60% beeldhoogte), geen bewijs van snijrandidentiteit. Kalibratie en visuele bevestiging zijn vereist. Een schaduw of reflectie kan lijken op een rand; herpositioneer of kies handmatig. Synthetische tests controleren herkenning, afwijzingen en vaste beeldcoördinaten tijdens vierpuntstaps; een tolerantie voor een synthetische fixture is geen fysieke meetnauwkeurigheid.
 
 De vlakcorrectie is geen lenskalibratie. Lensfouten, diepteverschil, referentiefouten, korte meetlengte, trillingen, onscherpte en verkeerde randselectie kunnen een onjuiste radius opleveren. De beeldsignatuur kan niet elke verplaatsing of afdekking herkennen. De gebruiker moet de getekende rand controleren. Er is geen garantienauwkeurigheid of gevalideerde tolerantie.
 
