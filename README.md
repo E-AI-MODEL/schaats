@@ -38,7 +38,7 @@ Open http://localhost:8080. Open de gepubliceerde HTTPS-URL op je telefoon voor 
 - Meet en controleer de lijn. Handen, steen, schaduwen, reflecties of machineonderdelen mogen geen andere rand laten volgen.
 - Herhaal met dezelfde fysieke eindpunten en vergelijk met een fysieke meter.
 
-De boogrichting is relatief aan de gekozen begin-eindrichting. Een melding wijst op een tegengestelde gemeten boog. Het doel wordt alleen in hoogte en kanteling uitgelijnd, nooit in ronding aangepast.
+De profielrichting wordt vanuit het meetvlak vastgelegd, onafhankelijk van welk uiteinde je eerst aanwijst. Een melding wijst op een tegengestelde gemeten boog. Het doel wordt alleen in hoogte en kanteling uitgelijnd, nooit in ronding aangepast. Een nieuwe rand, kalibratie of foto wist een eerdere vergelijking.
 
 ## Grenzen
 

@@ -46,6 +46,17 @@ test('verplaatsen en roteren van een gekalibreerd profiel veranderen de ronding 
   assert.ok(r.maxDelta < 1e-10);
 });
 
+test('omgekeerde eindpuntselectie behoudt boogrichting en doelafwijking', () => {
+  for (const sign of [1, -1]) {
+    const points = profile(23).map(p => ({x: p.x, y: sign * p.y}));
+    const normal = analyzeProfile(points, 23, sign);
+    const reversed = analyzeProfile([...points].reverse(), 23, sign);
+    assert.equal(reversed.bulge, normal.bulge);
+    assert.ok(reversed.maxDelta < 1e-10);
+    assert.deepEqual(reversed.profile, normal.profile);
+  }
+});
+
 test('plaatselijke fout blijft zichtbaar naast een passende gemiddelde radius', () => {
   const p = profile().map(p => ({x: p.x, y: p.y + .1 * Math.exp(-(((p.x - 250) / 8) ** 2))}));
   const r = analyzeProfile(p, 22);

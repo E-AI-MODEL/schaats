@@ -59,6 +59,16 @@ def run():
             # Restore a useful result for layout inspection.
             page.locator("#mode").select_option("manual")
             page.locator("#demo").click()
+            # A fresh source or edge must never carry an earlier comparison forward.
+            compare = page.locator(".record").get_by_role("button", name="Vergelijk", exact=True)
+            compare.click()
+            assert page.locator('#chart polyline[stroke="#98a9b5"]').count() == 1
+            page.locator("#demo").click()
+            assert page.locator('#chart polyline[stroke="#98a9b5"]').count() == 0
+            compare.click()
+            page.locator("#pick-edge").click()
+            assert page.locator('#chart polyline[stroke="#98a9b5"]').count() == 0
+            page.locator("#demo").click()
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(OUT / f"schaats-{width}.png"), full_page=True)
             # A synthetic browser camera exercises acquisition and calibration reset.
