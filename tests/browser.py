@@ -12,9 +12,9 @@ OUT.mkdir(exist_ok=True)
 
 def run():
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox"])
+        browser = p.chromium.launch(executable_path=CHROMIUM, args=["--no-sandbox", "--use-fake-device-for-media-stream"])
         for width, height in [(390, 844), (1440, 1000), (667, 375)]:
-            context = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1)
+            context = browser.new_context(viewport={"width": width, "height": height}, device_scale_factor=1, permissions=["camera"])
             page = context.new_page()
             errors, external = [], []
             page.on("pageerror", lambda e: errors.append(str(e)))
@@ -61,9 +61,20 @@ def run():
             page.locator("#demo").click()
             page.evaluate("window.scrollTo(0,0)")
             page.screenshot(path=str(OUT / f"schaats-{width}.png"), full_page=True)
+            # A synthetic browser camera exercises acquisition and calibration reset.
+            # This does not test a physical phone camera or real skate accuracy.
+            page.locator("#camera").click()
+            expect(page.locator("#source-tag")).to_have_text("CAMERA")
+            expect(page.locator("#freeze")).to_be_enabled()
+            assert page.locator("#measure").is_disabled()
+            assert page.locator("#save").is_disabled()
+            page.locator("#freeze").click()
+            expect(page.locator("#freeze")).to_have_text("Camera weergeven")
+            page.locator("#camera").click()
+            expect(page.locator("#status-title")).to_have_text("Camera gesloten")
             assert not errors, errors
             assert not external, external
-            print(f"PASS {width}x{height}: demo, edge measurement, target change, machine stop, import, export, storage, no overflow")
+            print(f"PASS {width}x{height}: demo, edge measurement, target change, machine stop, import, export, storage, fake camera, no overflow")
             context.close()
         browser.close()
 
